@@ -15,7 +15,7 @@ from src.assistente import responder_pergunta
 # ==========================================
 
 st.set_page_config(
-    page_title="Data Pilot | Dashboard",
+    page_title="Data Pilot | Inteligência de Vendas",
     page_icon="📊",
     layout="wide"
 )
@@ -27,31 +27,102 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .main {
-        background-color: #f5f7fb;
-    }
 
-    h1 {
-        color: #172554;
-    }
+/* Fundo principal */
+.stApp {
+    background-color: #f4f7fb;
+}
 
-    div[data-testid="stMetric"] {
-        background-color: white;
-        border: 1px solid #e5e7eb;
-        padding: 18px;
-        border-radius: 12px;
-    }
+/* Área principal */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1450px;
+}
+
+/* Cabeçalhos */
+h1, h2, h3 {
+    color: #17365d;
+}
+
+/* Barra lateral */
+section[data-testid="stSidebar"] {
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+}
+
+section[data-testid="stSidebar"] h2 {
+    color: #17365d;
+}
+
+/* Cards de indicadores */
+div[data-testid="stMetric"] {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px 18px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    min-height: 115px;
+}
+
+/* Nome do indicador */
+div[data-testid="stMetricLabel"] {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Valor do indicador */
+div[data-testid="stMetricValue"] {
+    color: #17365d;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* Separadores */
+hr {
+    border-color: #e2e8f0;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Botões */
+.stButton button {
+    border-radius: 8px;
+}
+
+/* Campo de conversa */
+[data-testid="stChatInput"] {
+    border-radius: 12px;
+}
+
+/* Mensagens do chat */
+[data-testid="stChatMessage"] {
+    border-radius: 12px;
+}
+
+/* Rodapé */
+footer {
+    visibility: hidden;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==========================================
-# CABEÇALHO
+# FUNÇÕES AUXILIARES
 # ==========================================
 
-st.title("📊 Data Pilot")
-st.subheader("Inteligência de Vendas")
-st.caption("Painel de acompanhamento e análise comercial")
+def formatar_moeda(valor):
+    """Formata valores no padrão monetário brasileiro."""
+    valor_formatado = f"{valor:,.2f}"
+    valor_formatado = (
+        valor_formatado
+        .replace(",", "X")
+        .replace(".", ",")
+        .replace("X", ".")
+    )
+    return f"R$ {valor_formatado}"
 
 
 # ==========================================
@@ -63,14 +134,36 @@ def carregar_dados():
     return carregar_e_limpar_dados()
 
 
-df = carregar_dados()
+try:
+    df = carregar_dados()
+except Exception as erro:
+    st.error(f"Não foi possível carregar os dados: {erro}")
+    st.stop()
+
+
+
+# ==========================================
+# CABEÇALHO
+# ==========================================
+
+st.markdown(
+    """
+<div style="background: linear-gradient(110deg, #17365d, #2563a6); padding: 28px 32px; border-radius: 14px; margin-bottom: 25px;">
+<h1 style="color: white; margin: 0; font-size: 32px;">📊 Data Pilot</h1>
+<p style="color: #e0ecff; font-size: 17px; margin: 8px 0 0 0;">Inteligência de Vendas</p>
+<p style="color: #cbdcf2; font-size: 13px; margin: 5px 0 0 0;">Painel de acompanhamento e análise comercial</p>
+</div>
+""",
+    unsafe_allow_html=True
+)
 
 
 # ==========================================
 # FILTROS
 # ==========================================
 
-st.sidebar.header("Filtros")
+st.sidebar.markdown("## 🔎 Filtros")
+st.sidebar.caption("Personalize a análise das vendas")
 
 categorias = sorted(df["categoria"].dropna().unique())
 
@@ -89,6 +182,12 @@ periodo = st.sidebar.date_input(
     max_value=data_maxima
 )
 
+st.sidebar.divider()
+
+st.sidebar.caption(
+    "Data Pilot | Painel de inteligência comercial"
+)
+
 
 # ==========================================
 # APLICAR FILTROS
@@ -101,7 +200,7 @@ if categoria != "Todas":
         df_filtrado["categoria"] == categoria
     ]
 
-if isinstance(periodo, tuple) and len(periodo) == 2:
+if isinstance(periodo, (tuple, list)) and len(periodo) == 2:
     inicio, fim = periodo
 
     df_filtrado = df_filtrado[
@@ -127,41 +226,41 @@ receita_media_cliente = (
 # VISÃO GERAL
 # ==========================================
 
-st.divider()
-st.subheader("Visão geral das vendas")
+st.markdown("## 📈 Visão geral das vendas")
+st.caption("Principais indicadores do desempenho comercial")
 
 col1, col2, col3 = st.columns(3)
 
 col1.metric(
-    "Receita realizada",
-    f"R$ {indicadores['receita_total']:,.2f}"
+    "💰 Receita realizada",
+    formatar_moeda(indicadores["receita_total"])
 )
 
 col2.metric(
-    "Pedidos concluídos",
-    indicadores["total_pedidos"]
+    "📦 Pedidos concluídos",
+    f"{indicadores['total_pedidos']:,}".replace(",", ".")
 )
 
 col3.metric(
-    "Ticket médio",
-    f"R$ {indicadores['ticket_medio']:,.2f}"
+    "🧾 Ticket médio",
+    formatar_moeda(indicadores["ticket_medio"])
 )
 
 col4, col5, col6 = st.columns(3)
 
 col4.metric(
-    "Clientes únicos",
-    indicadores["clientes_unicos"]
+    "👥 Clientes únicos",
+    f"{indicadores['clientes_unicos']:,}".replace(",", ".")
 )
 
 col5.metric(
-    "Receita média por cliente",
-    f"R$ {receita_media_cliente:,.2f}"
+    "💳 Receita média por cliente",
+    formatar_moeda(receita_media_cliente)
 )
 
 col6.metric(
-    "Taxa de cancelamento",
-    f"{indicadores['taxa_cancelamento']:.2f}%"
+    "⚠️ Taxa de cancelamento",
+    f"{indicadores['taxa_cancelamento']:.2f}%".replace(".", ",")
 )
 
 
@@ -170,7 +269,9 @@ col6.metric(
 # ==========================================
 
 st.divider()
-st.subheader("Desempenho comercial")
+
+st.markdown("## 📊 Desempenho comercial")
+st.caption("Acompanhe a evolução e a distribuição das receitas")
 
 grafico1, grafico2 = st.columns(2)
 
@@ -192,18 +293,20 @@ with grafico2:
 # ==========================================
 
 st.divider()
-st.subheader("Análise de cancelamentos")
+
+st.markdown("## ⚠️ Análise de cancelamentos")
+st.caption("Indicadores relacionados aos pedidos cancelados")
 
 col7, col8 = st.columns(2)
 
 col7.metric(
     "Pedidos cancelados",
-    indicadores["total_cancelados"]
+    f"{indicadores['total_cancelados']:,}".replace(",", ".")
 )
 
 col8.metric(
     "Taxa de cancelamento",
-    f"{indicadores['taxa_cancelamento']:.2f}%"
+    f"{indicadores['taxa_cancelamento']:.2f}%".replace(".", ",")
 )
 
 
@@ -213,69 +316,69 @@ col8.metric(
 
 st.divider()
 
-st.header("🤖 Converse com o Data Pilot")
-st.write(
-    "Faça perguntas sobre as vendas e receba respostas "
-    "baseadas nos dados reais da loja."
+st.markdown("## 🤖 Assistente Data Pilot")
+st.caption(
+    "Faça perguntas sobre as vendas e obtenha respostas "
+    "baseadas nos dados analisados."
 )
 
-# Criar histórico da conversa
-if "historico_chat" not in st.session_state:
-    st.session_state.historico_chat = []
+with st.container(border=True):
 
+    st.markdown("**💬 Converse com seus dados**")
 
-# Exibir mensagens anteriores
-for mensagem in st.session_state.historico_chat:
+    st.caption(
+        "Exemplos: Qual categoria teve a maior receita? "
+        "Quantos pedidos foram cancelados?"
+    )
 
-    with st.chat_message(mensagem["role"]):
-        st.markdown(mensagem["content"])
+    if "historico_chat" not in st.session_state:
+        st.session_state.historico_chat = []
 
+    # Exibir histórico
+    for mensagem in st.session_state.historico_chat:
+        with st.chat_message(mensagem["role"]):
+            st.markdown(mensagem["content"])
 
-# Campo de pergunta
-pergunta = st.chat_input(
-    "Ex.: Qual categoria teve a maior receita?"
-)
+    # Campo de pergunta
+    pergunta = st.chat_input(
+        "Digite sua pergunta sobre as vendas..."
+    )
 
+    # Processar pergunta
+    if pergunta:
 
-# Processar pergunta
-if pergunta:
+        st.session_state.historico_chat.append({
+            "role": "user",
+            "content": pergunta
+        })
 
-    # Mostrar pergunta do usuário
-    st.session_state.historico_chat.append({
-        "role": "user",
-        "content": pergunta
-    })
+        with st.chat_message("user"):
+            st.markdown(pergunta)
 
-    with st.chat_message("user"):
-        st.markdown(pergunta)
+        with st.chat_message("assistant"):
 
-    # Consultar inteligência artificial
-    with st.chat_message("assistant"):
+            with st.spinner("Analisando os dados de vendas..."):
 
-        with st.spinner("Analisando os dados de vendas..."):
+                try:
+                    resposta = responder_pergunta(
+                        pergunta,
+                        df_filtrado
+                    )
 
-            try:
-                resposta = responder_pergunta(
-                    pergunta,
-                    df_filtrado
-                )
+                    st.markdown(resposta)
 
-                st.markdown(resposta)
+                    st.session_state.historico_chat.append({
+                        "role": "assistant",
+                        "content": resposta
+                    })
 
-                st.session_state.historico_chat.append({
-                    "role": "assistant",
-                    "content": resposta
-                })
+                except Exception as erro:
 
-            except Exception as erro:
-
-                mensagem_erro = (
-                    "Não consegui consultar os dados neste momento. "
-                    "Verifique a conexão com o OpenRouter. "
-                    f"Detalhes: {type(erro).__name__}: {erro}"
-                )
-
-                st.error(mensagem_erro)
+                    st.error(
+                        "Não consegui consultar os dados neste momento. "
+                        "Verifique a conexão com o OpenRouter. "
+                        f"Detalhes: {type(erro).__name__}: {erro}"
+                    )
 
 
 # ==========================================
@@ -284,6 +387,18 @@ if pergunta:
 
 st.divider()
 
-st.caption(
-    "Data Pilot | Análise de dados e inteligência comercial"
+st.markdown(
+    """
+    <div style="
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+        padding: 10px;
+    ">
+        Data Pilot | Análise de dados e inteligência comercial
+        <br>
+        Desenvolvido com Python, Streamlit e Inteligência Artificial
+    </div>
+    """,
+    unsafe_allow_html=True
 )
