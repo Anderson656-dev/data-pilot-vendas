@@ -1,0 +1,25 @@
+
+# Chaves e configurações privadas
+.env
+.env.*
+
+# Permitir arquivo de exemplo
+!.env.example
+
+# Ambiente virtual
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Dados processados automaticamente
+data_processed/*.csv
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
