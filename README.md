@@ -17,6 +17,9 @@ O objetivo é transformar dados brutos em informações úteis para apoiar a tom
 ## Funcionalidades
 
 ### Dashboard de vendas
+
+![Dashboard Data Pilot](screenshots/dashboard.webp)
+
 - Receita total das vendas concluídas.
 - Quantidade de pedidos concluídos.
 - Ticket médio.
@@ -32,6 +35,9 @@ O objetivo é transformar dados brutos em informações úteis para apoiar a tom
 - Gráficos interativos com Plotly.
 
 ### Assistente de Inteligência Artificial
+
+![Assistente Data Pilot](screenshots/assistente-ia.webp)
+
 - Chat em português.
 - Integração com modelos de IA através da API OpenRouter.
 - Function Calling para selecionar ferramentas de análise.
