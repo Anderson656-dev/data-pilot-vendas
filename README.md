@@ -69,6 +69,11 @@ data-pilot-vendas/
 │   └── sales.csv
 │
 ├── data_processed/
+│   └── sales_clean.csv
+│
+├── screenshots/
+│   ├── dashboard.webp
+│   └── assistente-ia.webp
 │
 ├── src/
 │   ├── __init__.py
@@ -84,7 +89,8 @@ data-pilot-vendas/
 ├── .env.example
 ├── .gitignore
 ├── teste_ia.py
-└── teste_ferramentas.py
+├── teste_ferramentas.py
+└── README.md
 ```
 
 ## Como executar o projeto
